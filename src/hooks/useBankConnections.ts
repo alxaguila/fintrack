@@ -19,7 +19,7 @@ export interface EbBank { name: string; logo: string | null; maxDays: number | n
 
 /** Error de la función con el código que devuelve (`rate_limited`, `consent_expired`…). */
 export class BankApiError extends Error {
-  constructor(public code: string) { super(code) }
+  constructor(public code: string, public detail?: string) { super(code) }
 }
 
 async function callBankApi<T>(action: string, body?: unknown): Promise<T> {
@@ -29,13 +29,15 @@ async function callBankApi<T>(action: string, body?: unknown): Promise<T> {
   })
   if (error) {
     let code = 'unknown'
+    let detail: string | undefined
     if (error instanceof FunctionsHttpError) {
       try {
         const payload = await error.context.json()
         code = payload?.error ?? code
+        detail = payload?.detail
       } catch { /* respuesta sin JSON */ }
     }
-    throw new BankApiError(code)
+    throw new BankApiError(code, detail)
   }
   if (data && typeof data === 'object' && 'error' in data && (data as { error?: string }).error) {
     throw new BankApiError((data as { error: string }).error)

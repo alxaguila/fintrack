@@ -53,7 +53,9 @@
     "unauthorized": "Your session has expired. Sign in again.",
     "plan_limit": "You've reached your plan's import limit for this month.",
     "unknown": "Unexpected error ({{code}}).",
-    "plan_limit_accounts": "You've reached your plan's maximum number of accounts."
+    "plan_limit_accounts": "You've reached your plan's maximum number of accounts.",
+    "bank_timeout": "The bank took too long to respond. Try again in a while.",
+    "bank_error": "The bank returned an error."
   },
   "create_account": "+ Create a new account with these details",
   "link_hint": "Link it to a zafyros account (or create a new one) to be able to sync."

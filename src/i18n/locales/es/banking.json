@@ -53,7 +53,9 @@
     "unauthorized": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
     "plan_limit": "Has llegado al límite de importaciones de tu plan este mes.",
     "unknown": "Error inesperado ({{code}}).",
-    "plan_limit_accounts": "Has llegado al número máximo de cuentas de tu plan."
+    "plan_limit_accounts": "Has llegado al número máximo de cuentas de tu plan.",
+    "bank_timeout": "El banco ha tardado demasiado en responder. Prueba de nuevo en un rato.",
+    "bank_error": "El banco ha devuelto un error."
   },
   "create_account": "+ Crear cuenta nueva con estos datos",
   "link_hint": "Enlázala con una cuenta de zafyros (o crea una nueva) para poder sincronizar."

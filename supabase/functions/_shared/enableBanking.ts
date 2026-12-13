@@ -5,6 +5,7 @@ import { importPKCS8, SignJWT } from 'npm:jose@5'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const EB_BASE = 'https://api.enablebanking.com'
+const EB_TIMEOUT_MS = 60_000
 
 export const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -56,6 +57,7 @@ async function token(): Promise<string> {
 export class EbError extends Error {
   constructor(message: string, public status: number, public body: string) { super(message) }
   get rateLimited() { return this.status === 429 || this.body.includes('ASPSP_RATE_LIMIT_EXCEEDED') }
+  get timedOut() { return this.body === 'bank_timeout' }
 }
 
 export async function eb<T = any>(
@@ -64,16 +66,28 @@ export async function eb<T = any>(
   body?: unknown,
   extraHeaders?: Record<string, string>,
 ): Promise<T> {
-  const res = await fetch(EB_BASE + path, {
-    method,
-    headers: {
-      ...(extraHeaders ?? {}),
-      Authorization: `Bearer ${await token()}`,
-      'Content-Type': 'application/json',
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  })
-  const text = await res.text()
+  // Límite por llamada: algunos bancos tardan mucho o no responden. Mejor un
+  // error claro que dejar la sincronización colgada hasta que corte la función.
+  let res: Response
+  let text: string
+  try {
+    res = await fetch(EB_BASE + path, {
+      method,
+      headers: {
+        ...(extraHeaders ?? {}),
+        Authorization: `Bearer ${await token()}`,
+        'Content-Type': 'application/json',
+      },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(EB_TIMEOUT_MS),
+    })
+    text = await res.text()
+  } catch (e) {
+    if ((e as Error)?.name === 'TimeoutError' || (e as Error)?.name === 'AbortError') {
+      throw new EbError(`Enable Banking ${method} ${path} → timeout`, 504, 'bank_timeout')
+    }
+    throw e
+  }
   if (!res.ok) throw new EbError(`Enable Banking ${method} ${path} → ${res.status}: ${text}`, res.status, text)
   return text ? JSON.parse(text) : ({} as T)
 }

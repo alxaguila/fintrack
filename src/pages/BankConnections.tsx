@@ -125,6 +125,7 @@ export default function BankConnections() {
       let description = e instanceof Error ? e.message : String(e)
       if (e instanceof BankApiError) {
         description = t(`errors.${e.code}`, { defaultValue: t('errors.unknown', { code: e.code }) })
+        if (e.code === 'bank_error' && e.detail) description += ` ${e.detail.slice(0, 300)}`
       } else if (e instanceof PlanLimitError) {
         description = t('errors.plan_limit')
       }

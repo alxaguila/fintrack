@@ -41,6 +41,8 @@ Deno.serve(async (req) => {
   } catch (e) {
     console.error(e)
     if (e instanceof EbError && e.rateLimited) return json({ error: 'rate_limited', detail: e.message }, 429)
+    if (e instanceof EbError && e.timedOut) return json({ error: 'bank_timeout', detail: e.message }, 504)
+    if (e instanceof EbError) return json({ error: 'bank_error', detail: e.message }, 502)
     return json({ error: String((e as Error).message ?? e) }, 500)
   }
 })
