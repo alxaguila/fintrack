@@ -2,6 +2,11 @@
 
 Lista de cambios por versión (`APP_VERSION` en `src/lib/version.ts`). Solo se añade una entrada cuando el código de la app cambia.
 
+## v1.1315
+- **Solo en la versión de pruebas (rama de Enable Banking)**: nueva pantalla «Bancos conectados» para conectar tus bancos vía Enable Banking (PSD2, solo lectura) y traer los movimientos sin descargar extractos. Cada cuenta del banco se enlaza con una cuenta de zafyros y, al pulsar «Sincronizar», sus movimientos pasan por la misma clasificación, detección de duplicados, cálculo de saldo y detección de transferencias que un extracto. La primera vez trae hasta 1 año de histórico y usa el saldo que da el banco como referencia.
+- Los duplicados se detectan por el id del movimiento en el banco además de por el hash de siempre, así que lo que ya importaste por fichero no se duplica.
+- Importación por fichero: la detección de duplicados en la vista previa ya no se queda corta en cuentas con más de 1000 movimientos.
+
 ## v1.1231
 - Retirados el nombre completo, NIF y domicilio particular del titular de las tablas de identificación en Aviso Legal y Política de Privacidad (ES/EN); se mantiene solo el contacto (email, sitio web, aplicación web). **Aviso legal**: esto deja la web sin cumplir estrictamente el deber de identificación del art. 10 LSSI-CE mientras preste el servicio — decisión tomada a petición expresa del titular, asumiendo ese riesgo.
 

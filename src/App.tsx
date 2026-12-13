@@ -27,6 +27,7 @@ import Transactions from '@/pages/Transactions'
 import ClassificationRules from '@/pages/ClassificationRules'
 import Import from '@/pages/Import'
 import Accounts from '@/pages/Accounts'
+import BankConnections from '@/pages/BankConnections'
 import History from '@/pages/History'
 import Settings from '@/pages/Settings'
 import SettingsProfile from '@/pages/settings/Profile'
@@ -64,6 +65,7 @@ function appChildren() {
       <Route path="transactions/rules" element={<ClassificationRules />} />
       <Route path="import" element={<Import />} />
       <Route path="accounts" element={<Accounts />} />
+      <Route path="bank-connections" element={<BankConnections />} />
       <Route path="history" element={<History />} />
       <Route path="settings" element={<Settings />} />
       <Route path="settings/profile" element={<SettingsProfile />} />

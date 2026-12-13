@@ -20,6 +20,7 @@ import esCalculators from './locales/es/calculators.json'
 import esBlog from './locales/es/blog.json'
 import esNotifications from './locales/es/notifications.json'
 import esCashflow from './locales/es/cashflow.json'
+import esBanking from './locales/es/banking.json'
 
 import enCommon from './locales/en/common.json'
 import enAuth from './locales/en/auth.json'
@@ -39,6 +40,7 @@ import enCalculators from './locales/en/calculators.json'
 import enBlog from './locales/en/blog.json'
 import enNotifications from './locales/en/notifications.json'
 import enCashflow from './locales/en/cashflow.json'
+import enBanking from './locales/en/banking.json'
 
 i18n
   .use(LanguageDetector)
@@ -67,6 +69,7 @@ i18n
         blog: esBlog,
         notifications: esNotifications,
         cashflow: esCashflow,
+        banking: esBanking,
       },
       en: {
         common: enCommon,
@@ -87,6 +90,7 @@ i18n
         blog: enBlog,
         notifications: enNotifications,
         cashflow: enCashflow,
+        banking: enBanking,
       },
     },
     interpolation: { escapeValue: false },

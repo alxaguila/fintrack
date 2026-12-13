@@ -335,11 +335,40 @@ export type Transaction = {
   is_reviewed: boolean
   dedup_hash: string
   merchant_id: string | null // migración 035
+  /** Id del movimiento en el banco (Enable Banking: entry_reference). Migración 053. */
+  external_id?: string | null
   created_at: string
   updated_at: string
   // joined
   account?: Account
   category?: Category
+}
+
+// Conexión bancaria vía Enable Banking (migración 053, de momento solo en pruebas).
+export type BankConnection = {
+  session_id: string
+  user_id: string
+  bank_name: string
+  country: string
+  valid_until: string | null
+  status: string
+  created_at: string
+}
+
+export type BankConnectionAccount = {
+  uid: string
+  session_id: string
+  user_id: string
+  account_id: string | null
+  iban: string | null
+  name: string | null
+  currency: string | null
+  identification_hash: string | null
+  active: boolean
+  last_synced_at: string | null
+  last_balance: number | null
+  last_balance_date: string | null
+  created_at: string
 }
 
 export type KeywordRule = {
@@ -478,6 +507,8 @@ export type Database = {
       bank_formats: { Row: BankFormat; Insert: Omit<BankFormat, 'id' | 'created_at' | 'updated_at'>; Update: Partial<BankFormat>; Relationships: [] }
       import_batches: { Row: ImportBatch; Insert: Omit<ImportBatch, 'id' | 'imported_at' | 'file_hash'> & { file_hash?: string | null }; Update: Partial<ImportBatch>; Relationships: [] }
       transactions: { Row: Transaction; Insert: Omit<Transaction, 'id' | 'updated_at' | 'merchant_id'> & { created_at?: string; merchant_id?: string | null }; Update: Partial<Transaction>; Relationships: [] }
+      bank_connections: { Row: BankConnection; Insert: never; Update: never; Relationships: [] }
+      bank_connection_accounts: { Row: BankConnectionAccount; Insert: never; Update: Partial<Pick<BankConnectionAccount, 'account_id' | 'last_synced_at'>>; Relationships: [] }
       keyword_rules: { Row: KeywordRule; Insert: Omit<KeywordRule, 'id' | 'created_at' | 'amount_min' | 'amount_max'> & { amount_min?: number | null; amount_max?: number | null }; Update: Partial<KeywordRule>; Relationships: [] }
       community_rules: { Row: CommunityRule; Insert: CommunityRule; Update: Partial<CommunityRule>; Relationships: [] }
       community_rule_contributions: { Row: CommunityRuleContribution; Insert: CommunityRuleContribution; Update: Partial<CommunityRuleContribution>; Relationships: [] }

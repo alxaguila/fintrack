@@ -1,0 +1,55 @@
+{
+  "title": "Connected banks",
+  "subtitle": "Connect your banks to bring in your transactions without downloading statements.",
+  "test_notice": "Test version: bank connections use Enable Banking in restricted mode. Only banks linked in its dashboard will work.",
+  "connect": "Connect bank",
+  "disconnect": "Disconnect",
+  "cancel": "Cancel",
+  "sync": "Sync",
+  "consent_until": "Access valid until {{date}}",
+  "consent_expired": "Access expired: connect the bank again",
+  "consent_unknown": "Access with no expiry date",
+  "no_accounts": "This bank returned no accounts.",
+  "unnamed_account": "Unnamed account",
+  "bank_balance": "Bank balance: {{amount}}",
+  "last_sync": "Last sync: {{date}}",
+  "never_synced": "Not synced yet",
+  "link_placeholder": "Choose the zafyros account",
+  "not_linked": "Not linked",
+  "empty": {
+    "title": "You haven't connected any bank yet",
+    "body": "Tap “Connect bank”, choose your bank and authorise read-only access."
+  },
+  "picker": {
+    "title": "Choose your bank",
+    "body": "We'll take you to your bank's website so you can authorise read-only access to your accounts.",
+    "search": "Search bank",
+    "load_failed": "Couldn't load the list of banks.",
+    "no_results": "No bank matches your search.",
+    "restricted_hint": "If your bank fails to connect, it may not be linked in the Enable Banking dashboard yet."
+  },
+  "disconnect_dialog": {
+    "title": "Disconnect {{bank}}?",
+    "body": "Access is revoked. Transactions already imported stay in zafyros."
+  },
+  "toast": {
+    "connected_one": "Bank connected: {{count}} account",
+    "connected_other": "Bank connected: {{count}} accounts",
+    "connect_failed": "Couldn't connect the bank",
+    "synced": "{{name}} synced",
+    "synced_detail": "{{imported}} new transactions, {{skipped}} already there ({{received}} received from the bank).",
+    "trimmed": "{{count}} didn't fit your plan's limit.",
+    "sync_failed": "Couldn't sync {{name}}",
+    "link_failed": "Couldn't link the account",
+    "disconnected": "Bank disconnected",
+    "disconnect_failed": "Couldn't disconnect the bank"
+  },
+  "errors": {
+    "rate_limited": "The bank has reached its daily request limit. Try again tomorrow.",
+    "consent_expired": "Access has expired. Connect the bank again.",
+    "not_found": "Bank account not found.",
+    "unauthorized": "Your session has expired. Sign in again.",
+    "plan_limit": "You've reached your plan's import limit for this month.",
+    "unknown": "Unexpected error ({{code}})."
+  }
+}

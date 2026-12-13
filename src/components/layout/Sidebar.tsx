@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import {
   Home, BarChart3, ArrowLeftRight, Upload, Wallet, Tags, FileClock, Shield, ShieldCheck, Calculator,
-  Settings, CreditCard, ChevronsUpDown, Waypoints,
+  Settings, CreditCard, ChevronsUpDown, Waypoints, Landmark,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
@@ -29,7 +29,8 @@ const navItemsTop = [
 const navItemsBottom = [
   { to: appPath('/transactions'), icon: ArrowLeftRight, label: 'nav.transactions' },
   { to: appPath('/accounts'),     icon: Wallet,         label: 'nav.accounts' },
-  { to: appPath('/history'),      icon: FileClock,      label: 'nav.history' },
+  { to: appPath('/bank-connections'), icon: Landmark,   label: 'nav.bank_connections' },
+  { to: appPath('/history'),     icon: FileClock,      label: 'nav.history' },
 ]
 
 // Estilo compartido de item de nav (dolfin): activo = navy elevado + barra coral.

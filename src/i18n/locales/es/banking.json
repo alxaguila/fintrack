@@ -1,0 +1,55 @@
+{
+  "title": "Bancos conectados",
+  "subtitle": "Conecta tus bancos para traer los movimientos sin descargar extractos.",
+  "test_notice": "Versión de pruebas: la conexión con bancos usa Enable Banking en modo restringido. Solo funcionan los bancos que estén enlazados en su panel.",
+  "connect": "Conectar banco",
+  "disconnect": "Desconectar",
+  "cancel": "Cancelar",
+  "sync": "Sincronizar",
+  "consent_until": "Permiso válido hasta el {{date}}",
+  "consent_expired": "Permiso caducado: vuelve a conectar el banco",
+  "consent_unknown": "Permiso sin fecha de caducidad",
+  "no_accounts": "Este banco no ha devuelto ninguna cuenta.",
+  "unnamed_account": "Cuenta sin nombre",
+  "bank_balance": "Saldo en el banco: {{amount}}",
+  "last_sync": "Última sincronización: {{date}}",
+  "never_synced": "Sin sincronizar todavía",
+  "link_placeholder": "Elige la cuenta de zafyros",
+  "not_linked": "Sin enlazar",
+  "empty": {
+    "title": "Aún no has conectado ningún banco",
+    "body": "Pulsa «Conectar banco», elige tu entidad y autoriza el acceso de solo lectura."
+  },
+  "picker": {
+    "title": "Elige tu banco",
+    "body": "Te llevaremos a la web de tu banco para que autorices el acceso de solo lectura a tus cuentas.",
+    "search": "Buscar banco",
+    "load_failed": "No se pudo cargar la lista de bancos.",
+    "no_results": "Ningún banco coincide con la búsqueda.",
+    "restricted_hint": "Si tu banco da error al conectar, puede que aún no esté enlazado en el panel de Enable Banking."
+  },
+  "disconnect_dialog": {
+    "title": "¿Desconectar {{bank}}?",
+    "body": "Se revoca el permiso de acceso. Los movimientos ya importados se quedan en zafyros."
+  },
+  "toast": {
+    "connected_one": "Banco conectado: {{count}} cuenta",
+    "connected_other": "Banco conectado: {{count}} cuentas",
+    "connect_failed": "No se pudo conectar el banco",
+    "synced": "{{name}} sincronizada",
+    "synced_detail": "{{imported}} movimientos nuevos, {{skipped}} ya estaban ({{received}} recibidos del banco).",
+    "trimmed": "{{count}} no entraron por el límite de tu plan.",
+    "sync_failed": "No se pudo sincronizar {{name}}",
+    "link_failed": "No se pudo enlazar la cuenta",
+    "disconnected": "Banco desconectado",
+    "disconnect_failed": "No se pudo desconectar el banco"
+  },
+  "errors": {
+    "rate_limited": "El banco ha alcanzado su límite diario de consultas. Prueba mañana.",
+    "consent_expired": "El permiso ha caducado. Vuelve a conectar el banco.",
+    "not_found": "No se encontró la cuenta del banco.",
+    "unauthorized": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
+    "plan_limit": "Has llegado al límite de importaciones de tu plan este mes.",
+    "unknown": "Error inesperado ({{code}})."
+  }
+}

@@ -11,6 +11,7 @@
     "rules": "Classification rules",
     "import": "Import statements",
     "accounts": "Accounts",
+    "bank_connections": "Connected banks",
     "history": "History",
     "settings": "Settings",
     "admin": "Administration",

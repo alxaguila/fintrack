@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation, useSearchParams } from 'react-router-dom'
-import { Home, BarChart3, ArrowLeftRight, Wallet, Tags, FileClock, Upload, Shield, X, Calculator, ChevronDown, ChevronsUpDown, Settings, CreditCard, Waypoints } from 'lucide-react'
+import { Home, BarChart3, ArrowLeftRight, Wallet, Tags, FileClock, Upload, Shield, X, Calculator, ChevronDown, ChevronsUpDown, Settings, CreditCard, Waypoints, Landmark } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
@@ -235,6 +235,11 @@ export function MobileBottomNav() {
               <NavLink to={appPath('/accounts')} className={({ isActive }) => drawerItemClass(isActive)}>
                 <Wallet className="h-[18px] w-[18px] shrink-0" strokeWidth={1.7} />
                 {t('nav.accounts')}
+              </NavLink>
+
+              <NavLink to={appPath('/bank-connections')} className={({ isActive }) => drawerItemClass(isActive)}>
+                <Landmark className="h-[18px] w-[18px] shrink-0" strokeWidth={1.7} />
+                {t('nav.bank_connections')}
               </NavLink>
 
               <NavLink to={appPath('/history')} className={({ isActive }) => drawerItemClass(isActive)}>

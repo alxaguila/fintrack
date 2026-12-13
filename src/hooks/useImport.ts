@@ -35,7 +35,12 @@ export interface ParsedRow {
   dupKey: string
   /** Índice de ocurrencia (0,1,2…) entre filas con la misma dupKey en el fichero. */
   occurrence: number
+  /** Id del movimiento en el banco (sincronización Enable Banking); null en ficheros. */
+  externalId: string | null
 }
+
+/** Columna sintética que usa la sincronización bancaria para pasar el id del banco. */
+export const EXTERNAL_ID_COLUMN = '__external_id'
 
 interface UseImportOptions {
   accountId: string
@@ -192,13 +197,30 @@ export function useProcessRows() {
     // que no siempre llega poblado) para que la regla del signo sea fiable.
     const groupTypeById = new Map(groups.map(g => [g.id, g.type]))
 
-    // Obtener hashes existentes para este account
-    const { data: existing } = await supabase
-      .from('transactions')
-      .select('dedup_hash')
-      .eq('account_id', accountId)
-
-    const existingHashes = new Set((existing ?? []).map(r => r.dedup_hash))
+    // Obtener hashes (e ids de banco) existentes para este account. Paginado:
+    // PostgREST corta a 1000 filas y una cuenta con más histórico dejaría
+    // duplicados sin marcar en la vista previa.
+    const existingHashes = new Set<string>()
+    const existingExternalIds = new Set<string>()
+    // external_id (migración 053) solo se pide si las filas vienen del banco: así
+    // la importación por fichero no depende de esa columna.
+    const fromBank = rows.some(r => !!r[EXTERNAL_ID_COLUMN])
+    const existingCols: string = fromBank ? 'dedup_hash, external_id' : 'dedup_hash'
+    for (let from = 0; ; from += 1000) {
+      const { data: page, error: pageErr } = await supabase
+        .from('transactions')
+        .select(existingCols)
+        .eq('account_id', accountId)
+        .order('id', { ascending: true })
+        .range(from, from + 999)
+        .returns<{ dedup_hash: string; external_id?: string | null }[]>()
+      if (pageErr) throw pageErr
+      for (const r of page ?? []) {
+        existingHashes.add(r.dedup_hash)
+        if (r.external_id) existingExternalIds.add(r.external_id)
+      }
+      if (!page || page.length < 1000) break
+    }
 
     const result: ParsedRow[] = []
     // Cuenta ocurrencias por clave (fecha|hora|importe|concepto) dentro del fichero
@@ -304,7 +326,10 @@ export function useProcessRows() {
       occCounter.set(dupKey, occurrence + 1)
 
       const dedup_hash = await generateDedupHash(date, time, amount, rawConcept, occurrence)
-      const isDuplicate = existingHashes.has(dedup_hash)
+      const externalId = (row[EXTERNAL_ID_COLUMN] ?? '').trim() || null
+      // Duplicado si ya existe el mismo hash (igual que en ficheros, así no choca
+      // con lo importado antes por CSV/XLSX) o el mismo id de banco.
+      const isDuplicate = existingHashes.has(dedup_hash) || (externalId != null && existingExternalIds.has(externalId))
 
       // Categorización: 1) regla de usuario → 2) comunidad → 3) diccionario → 4) sin categoría
       let { categoryId, category: matchedCat, dictionaryRuleId, communityMerchantKey, merchantId } = classifyConcept(rawConcept, {
@@ -350,7 +375,7 @@ export function useProcessRows() {
         date, concept: rawConcept, amount, balance, dedup_hash, isDuplicate, categoryId, transactionType,
         dictionaryRuleId: dictionaryRuleIdFinal, communityMerchantKey: communityMerchantKeyFinal,
         merchantId: merchantId ?? null,
-        rawLine: row, dupKey, occurrence,
+        rawLine: row, dupKey, occurrence, externalId,
       })
     }
 
@@ -645,6 +670,9 @@ export function useConfirmImport() {
         is_reviewed: false,
         dedup_hash: r.dedup_hash,
         merchant_id: r.merchantId,
+        // Solo se envía si viene del banco: la importación por fichero no
+        // depende de la columna de la migración 053.
+        ...(r.externalId ? { external_id: r.externalId } : {}),
         created_at: new Date(importInstant + i).toISOString(),
       }))
 
