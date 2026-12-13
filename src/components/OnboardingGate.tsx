@@ -1,6 +1,6 @@
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { FileUp, Upload } from 'lucide-react'
+import { FileUp, Upload, Landmark } from 'lucide-react'
 import { useProfile } from '@/contexts/ProfileContext'
 import { useHasStatements } from '@/hooks/useImportBatches'
 import { Button } from '@/components/ui/button'
@@ -38,8 +38,14 @@ export function OnboardingGate() {
   // Pantallas exentas de la pastilla (rutas bajo /app):
   //  - /app/import: es donde se sube (y se puede crear la cuenta) → redundante y bloquearía.
   //  - /app/settings: el usuario necesita poder entrar (cerrar sesión, idioma, cuenta…).
+  //  - /app/bank-connections y /app/accounts: con conexión bancaria el primer
+  //    "extracto" llega sincronizando, y para eso hay que poder crear la cuenta
+  //    y enlazarla antes.
   const path = location.pathname
-  const exempt = path.startsWith(appPath('/import')) || path.startsWith(appPath('/settings'))
+  const exempt = path.startsWith(appPath('/import'))
+    || path.startsWith(appPath('/settings'))
+    || path.startsWith(appPath('/bank-connections'))
+    || path.startsWith(appPath('/accounts'))
 
   // Solo sustituimos el contenido cuando SABEMOS que no hay extractos (===false),
   // nunca durante la carga (undefined) para no parpadear.
@@ -65,12 +71,21 @@ function UploadFirstStatement({ pageNs }: { pageNs: string }) {
         </div>
         <h2 className="text-lg font-bold text-teal-900">{t('onboarding_upload.title')}</h2>
         <p className="mx-auto mt-2 max-w-sm text-sm text-teal-800">{t('onboarding_upload.body')}</p>
-        <Button
-          className="mt-5 bg-teal-600 text-white hover:bg-teal-500"
-          onClick={() => navigate(appPath('/import'))}
-        >
-          <Upload className="h-4 w-4" /> {t('onboarding_upload.cta')}
-        </Button>
+        <div className="mt-5 flex flex-col items-center justify-center gap-2 sm:flex-row">
+          <Button
+            className="w-full bg-teal-600 text-white hover:bg-teal-500 sm:w-auto"
+            onClick={() => navigate(appPath('/import'))}
+          >
+            <Upload className="h-4 w-4" /> {t('onboarding_upload.cta')}
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full border-teal-300 bg-white text-teal-800 hover:bg-teal-100 sm:w-auto"
+            onClick={() => navigate(appPath('/bank-connections'))}
+          >
+            <Landmark className="h-4 w-4" /> {t('onboarding_upload.cta_bank')}
+          </Button>
+        </div>
       </div>
     </div>
   )

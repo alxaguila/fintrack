@@ -93,7 +93,8 @@
   "onboarding_upload": {
     "title": "Sube tu primer extracto",
     "body": "zafyros analiza tus finanzas desde tus extractos. Súbelos en Excel o CSV: cuanto más largo sea el periodo que cubran —por ejemplo, desde junio de 2023 en adelante—, más completo será tu análisis.",
-    "cta": "Subir extracto"
+    "cta": "Subir extracto",
+    "cta_bank": "Conectar banco"
   },
   "language": {
     "es": "Español",
