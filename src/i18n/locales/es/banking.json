@@ -42,7 +42,9 @@
     "sync_failed": "No se pudo sincronizar {{name}}",
     "link_failed": "No se pudo enlazar la cuenta",
     "disconnected": "Banco desconectado",
-    "disconnect_failed": "No se pudo desconectar el banco"
+    "disconnect_failed": "No se pudo desconectar el banco",
+    "account_created": "Cuenta «{{name}}» creada y enlazada",
+    "account_create_failed": "No se pudo crear la cuenta"
   },
   "errors": {
     "rate_limited": "El banco ha alcanzado su límite diario de consultas. Prueba mañana.",
@@ -50,6 +52,9 @@
     "not_found": "No se encontró la cuenta del banco.",
     "unauthorized": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
     "plan_limit": "Has llegado al límite de importaciones de tu plan este mes.",
-    "unknown": "Error inesperado ({{code}})."
-  }
+    "unknown": "Error inesperado ({{code}}).",
+    "plan_limit_accounts": "Has llegado al número máximo de cuentas de tu plan."
+  },
+  "create_account": "+ Crear cuenta nueva con estos datos",
+  "link_hint": "Enlázala con una cuenta de zafyros (o crea una nueva) para poder sincronizar."
 }

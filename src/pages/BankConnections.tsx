@@ -11,6 +11,9 @@ import { toast } from '@/hooks/useToast'
 import { formatCurrency } from '@/lib/utils'
 import { getAppUrl } from '@/lib/appUrl'
 import { useProfiles } from '@/hooks/useProfiles'
+import { useProfile } from '@/contexts/ProfileContext'
+import { useCreateAccount } from '@/hooks/useAccounts'
+import { useQueryClient } from '@tanstack/react-query'
 import { useKeywordRules } from '@/hooks/useKeywordRules'
 import { useCommunityRuleMap } from '@/hooks/useCommunityRules'
 import { useDictionaryRules } from '@/hooks/useDictionaryRules'
@@ -25,6 +28,9 @@ import { PlanLimitError } from '@/lib/plan'
 import type { Account, BankConnectionAccount } from '@/lib/database.types'
 
 const UNLINKED = '__none__'
+const CREATE_NEW = '__create__'
+// Color por defecto de una cuenta creada desde aquí (teal de la paleta de cuentas).
+const NEW_ACCOUNT_COLOR = '#5eead4'
 
 export default function BankConnections() {
   const { t, i18n } = useTranslation('banking')
@@ -41,6 +47,9 @@ export default function BankConnections() {
   const link = useLinkBankAccount()
   const disconnect = useDisconnectBank()
   const sync = useSyncBankAccount()
+  const createAccount = useCreateAccount()
+  const qc = useQueryClient()
+  const { activeProfile } = useProfile()
 
   const [pickerOpen, setPickerOpen] = useState(false)
   const [syncingUid, setSyncingUid] = useState<string | null>(null)
@@ -69,6 +78,34 @@ export default function BankConnections() {
     () => new Intl.DateTimeFormat(i18n.language === 'en' ? 'en-GB' : 'es-ES', { dateStyle: 'medium', timeStyle: 'short' }),
     [i18n.language],
   )
+
+  /** Crea una cuenta corriente de zafyros con los datos del banco y la enlaza. */
+  async function createAndLink(conn: BankConnectionWithAccounts, ba: BankConnectionAccount) {
+    if (!activeProfile) return
+    const iban = ba.iban?.replace(/\s+/g, '') ?? null
+    try {
+      const created = await createAccount.mutateAsync({
+        profile_id: activeProfile.id,
+        entity: conn.bank_name.slice(0, 30),
+        type: 'cuenta_corriente',
+        name: (ba.name?.trim() || conn.bank_name).slice(0, 30),
+        color: NEW_ACCOUNT_COLOR,
+        logo_url: null,
+        currency: ba.currency ?? 'EUR',
+        is_active: true,
+        sort_order: accounts.filter(a => a.profile_id === activeProfile.id).length,
+        iban,
+        last_four: iban ? iban.slice(-4) : null,
+        opening_balance: null,
+      })
+      await link.mutateAsync({ uid: ba.uid, accountId: (created as Account).id })
+      qc.invalidateQueries({ queryKey: ['accounts'] })
+      toast({ title: t('toast.account_created', { name: (created as Account).name }), variant: 'success' })
+    } catch (e) {
+      const description = e instanceof PlanLimitError ? t('errors.plan_limit_accounts') : undefined
+      toast({ title: t('toast.account_create_failed'), description, variant: 'destructive' })
+    }
+  }
 
   async function runSync(conn: BankConnectionWithAccounts, ba: BankConnectionAccount) {
     const account = ba.account_id ? accountById.get(ba.account_id) : undefined
@@ -153,9 +190,11 @@ export default function BankConnections() {
                       lastSync={ba.last_synced_at ? dateTimeFmt.format(new Date(ba.last_synced_at)) : null}
                       syncing={syncingUid === ba.uid}
                       syncDisabled={expired || syncingUid != null}
+                      creating={createAccount.isPending}
                       onLink={(accountId) => link.mutate({ uid: ba.uid, accountId }, {
                         onError: () => toast({ title: t('toast.link_failed'), variant: 'destructive' }),
                       })}
+                      onCreate={() => createAndLink(conn, ba)}
                       onSync={() => runSync(conn, ba)}
                     />
                   ))}
@@ -194,7 +233,7 @@ export default function BankConnections() {
   )
 }
 
-function BankAccountRow({ ba, accounts, profileName, linked, lastSync, syncing, syncDisabled, onLink, onSync }: {
+function BankAccountRow({ ba, accounts, profileName, linked, lastSync, syncing, syncDisabled, creating, onLink, onCreate, onSync }: {
   ba: BankConnectionAccount
   accounts: Account[]
   profileName: Map<string, string>
@@ -202,7 +241,9 @@ function BankAccountRow({ ba, accounts, profileName, linked, lastSync, syncing, 
   lastSync: string | null
   syncing: boolean
   syncDisabled: boolean
+  creating: boolean
   onLink: (accountId: string | null) => void
+  onCreate: () => void
   onSync: () => void
 }) {
   const { t } = useTranslation('banking')
@@ -216,13 +257,19 @@ function BankAccountRow({ ba, accounts, profileName, linked, lastSync, syncing, 
           {ba.last_balance != null && <>{t('bank_balance', { amount: formatCurrency(Number(ba.last_balance), ba.currency ?? 'EUR') })} · </>}
           {lastSync ? t('last_sync', { date: lastSync }) : t('never_synced')}
         </p>
+        {!linked && <p className="mt-1 text-xs font-medium text-[#CB6391]">{t('link_hint')}</p>}
       </div>
       <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
-        <Select value={ba.account_id ?? UNLINKED} onValueChange={(v) => onLink(v === UNLINKED ? null : v)}>
+        <Select
+          value={ba.account_id ?? UNLINKED}
+          disabled={creating}
+          onValueChange={(v) => v === CREATE_NEW ? onCreate() : onLink(v === UNLINKED ? null : v)}
+        >
           <SelectTrigger className="w-full sm:w-64">
             <SelectValue placeholder={t('link_placeholder')} />
           </SelectTrigger>
           <SelectContent>
+            <SelectItem value={CREATE_NEW} className="font-semibold text-teal-700">{t('create_account')}</SelectItem>
             <SelectItem value={UNLINKED}>{t('not_linked')}</SelectItem>
             {accounts.map(a => (
               <SelectItem key={a.id} value={a.id}>

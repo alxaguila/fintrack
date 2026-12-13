@@ -42,7 +42,9 @@
     "sync_failed": "Couldn't sync {{name}}",
     "link_failed": "Couldn't link the account",
     "disconnected": "Bank disconnected",
-    "disconnect_failed": "Couldn't disconnect the bank"
+    "disconnect_failed": "Couldn't disconnect the bank",
+    "account_created": "Account “{{name}}” created and linked",
+    "account_create_failed": "Couldn't create the account"
   },
   "errors": {
     "rate_limited": "The bank has reached its daily request limit. Try again tomorrow.",
@@ -50,6 +52,9 @@
     "not_found": "Bank account not found.",
     "unauthorized": "Your session has expired. Sign in again.",
     "plan_limit": "You've reached your plan's import limit for this month.",
-    "unknown": "Unexpected error ({{code}})."
-  }
+    "unknown": "Unexpected error ({{code}}).",
+    "plan_limit_accounts": "You've reached your plan's maximum number of accounts."
+  },
+  "create_account": "+ Create a new account with these details",
+  "link_hint": "Link it to a zafyros account (or create a new one) to be able to sync."
 }

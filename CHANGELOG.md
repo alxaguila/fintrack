@@ -2,6 +2,9 @@
 
 Lista de cambios por versión (`APP_VERSION` en `src/lib/version.ts`). Solo se añade una entrada cuando el código de la app cambia.
 
+## v1.1317
+- **Versión de pruebas (Enable Banking)**: en «Bancos conectados», el desplegable de cada cuenta del banco permite «Crear cuenta nueva con estos datos» (entidad, nombre, IBAN y moneda del banco), que la crea y la enlaza de un clic. Las cuentas sin enlazar muestran un aviso de que hay que enlazarlas para poder sincronizar.
+
 ## v1.1316
 - **Versión de pruebas (Enable Banking)**: la pantalla «Bancos conectados» y la de «Cuentas» ya no quedan tapadas por el aviso «Sube tu primer extracto», y ese aviso ofrece también «Conectar banco» como alternativa a subir un fichero.
 
