@@ -2,6 +2,9 @@
 
 Lista de cambios por versión (`APP_VERSION` en `src/lib/version.ts`). Solo se añade una entrada cuando el código de la app cambia.
 
+## v1.1324
+- **Versión de pruebas (Enable Banking)**: si el banco tarda más de 60 segundos en responder, la sincronización se corta con un aviso claro en vez de quedarse cargando indefinidamente; los errores del banco se muestran con su detalle.
+
 ## v1.1317
 - **Versión de pruebas (Enable Banking)**: en «Bancos conectados», el desplegable de cada cuenta del banco permite «Crear cuenta nueva con estos datos» (entidad, nombre, IBAN y moneda del banco), que la crea y la enlaza de un clic. Las cuentas sin enlazar muestran un aviso de que hay que enlazarlas para poder sincronizar.
 
