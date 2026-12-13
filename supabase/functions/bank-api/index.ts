@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 // zafyros — Edge Function: bank-api (Enable Banking, PSD2 solo lectura)
 // ============================================================
 //
@@ -99,9 +99,33 @@ async function fetchAllTransactions(uid: string, dateFrom: string, psu: Record<s
 // Preferencia de tipo de saldo: contable al cierre → disponible → el primero que haya.
 const BALANCE_PREF = ['CLBD', 'ITBD', 'XPCD', 'CLAV', 'ITAV', 'OPBD']
 
+// Traza de diagnóstico (versión de pruebas): cada paso de la sincronización
+// queda en eb_sync_log para poder ver dónde se queda un banco lento.
+async function trace(sb: ReturnType<typeof adminDb>, logId: number | null, step: string, extra?: unknown) {
+  if (logId == null) return
+  const { data } = await sb.from('eb_sync_log').select('detail').eq('id', logId).maybeSingle()
+  const steps = ((data?.detail as any)?.steps ?? []) as unknown[]
+  steps.push({ at: new Date().toISOString(), step, ...(extra ? { extra } : {}) })
+  await sb.from('eb_sync_log').update({ detail: { ...(data?.detail as any ?? {}), steps } }).eq('id', logId)
+}
+
 async function fetchAccount(userId: string, { uid }: { uid?: string }, psu: Record<string, string>) {
   if (!uid) throw new Error('Falta uid')
   const sb = adminDb()
+  const { data: log } = await sb.from('eb_sync_log').insert({ detail: { uid, psu_keys: Object.keys(psu), steps: [] } }).select('id').maybeSingle()
+  const logId = (log?.id as number | undefined) ?? null
+  try {
+    const r = await fetchAccountInner(sb, logId, userId, uid, psu)
+    await sb.from('eb_sync_log').update({ finished_at: new Date().toISOString(), ok: true }).eq('id', logId ?? -1)
+    return r
+  } catch (e) {
+    await trace(sb, logId, 'error', String((e as Error).message ?? e).slice(0, 1000))
+    await sb.from('eb_sync_log').update({ finished_at: new Date().toISOString(), ok: false }).eq('id', logId ?? -1)
+    throw e
+  }
+}
+
+async function fetchAccountInner(sb: ReturnType<typeof adminDb>, logId: number | null, userId: string, uid: string, psu: Record<string, string>) {
   const { data: acc, error } = await sb
     .from('bank_connection_accounts')
     .select('uid, user_id, last_synced_at, active, bank_connections(valid_until)')
@@ -118,7 +142,9 @@ async function fetchAccount(userId: string, { uid }: { uid?: string }, psu: Reco
 
   // Saldo: una llamada por sincronización.
   let balance: { amount: number; date: string | null; type: string | null } | null = null
+  await trace(sb, logId, 'balances:start')
   const b = await eb<{ balances: any[] }>('GET', `/accounts/${encodeURIComponent(uid)}/balances`, undefined, psu)
+  await trace(sb, logId, 'balances:done', { n: b.balances?.length ?? 0 })
   if (b.balances?.length) {
     const sorted = [...b.balances].sort((x, y) => {
       const ix = BALANCE_PREF.indexOf(x.balance_type); const iy = BALANCE_PREF.indexOf(y.balance_type)
@@ -149,6 +175,7 @@ async function fetchAccount(userId: string, { uid }: { uid?: string }, psu: Reco
     }
   }
 
+  await trace(sb, logId, 'transactions:done', { n: txs.length, dateFrom })
   const transactions = txs
     .filter((t) => !t.status || t.status === 'BOOK')
     .map((t) => {
